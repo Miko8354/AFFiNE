@@ -15,7 +15,630 @@
 </p>
 
 <br/>
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>የዶሮ ቤት የቀን ውሎ መመዝገቢያ</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #2e7d32;
+      --accent: #f9a825;
+      --bg: #f4f6f4;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #52606d;
+      --danger: #c62828;
+      --danger-bg: #ffebee;
+      --warn: #ef6c00;
+      --warn-bg: #fff3e0;
+      --border: #dce2dc;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(27, 94, 32, 0.18);
+    }
+
+    header h1 { font-size: 1.45rem; font-weight: 700; }
+    header p { font-size: 0.9rem; opacity: 0.92; margin-top: 2px; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:hover { opacity: 0.92; }
+
+    .btn-primary { background: var(--primary-light); color: #fff; }
+    .btn-accent { background: var(--accent); color: #1a1a1a; }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid #ef9a9a;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+    .btn-clear-all {
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid #ef9a9a;
+    }
+
+    .alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-left: 5px solid var(--warn);
+    }
+
+    .alert-med {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-left: 5px solid var(--danger);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .stat-label { font-size: 0.85rem; color: var(--muted); }
+    .stat-value { font-size: 1.55rem; font-weight: 700; color: var(--primary); margin: 4px 0; }
+    .stat-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--primary);
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd2d9;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.14);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .form-actions .btn-primary { flex: 1; }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f0f4f0;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    tr:hover td { background: #fafcfa; }
+
+    .badge-med {
+      display: inline-block;
+      background: #e8f5e9;
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🐔 የዶሮ ቤት የቀን ውሎ መመዝገቢያ</h1>
+        <p>የእንቁላል ምርት፣ የመኖ እና የውሃ ፍጆታ እንዲሁም የመድሃኒት ቀጠሮ መከታተያ</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-accent" onclick="exportCSV()">📥 ወደ CSV / Excel አውርድ</button>
+        <button class="btn-clear-all" onclick="clearAllLogs()">🗑️ ሁሉንም አጥፋ</button>
+      </div>
+    </header>
+
+    <div id="alertsContainer" class="alerts"></div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">ጠቅላላ የተጣለ እንቁላል</div>
+        <div id="totalEggs" class="stat-value">0</div>
+        <div id="latestLayRate" class="stat-sub">የምርት መቶኛ: 0%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">ጠቅላላ የተበላ መኖ</div>
+        <div id="totalFeed" class="stat-value">0 ኪ.ግ</div>
+        <div id="feedPerEgg" class="stat-sub">ለ1 እንቁላል: 0 ግ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">ጠቅላላ የተጠጣ ውሃ</div>
+        <div id="totalWater" class="stat-value">0 ሊ</div>
+        <div id="avgWater" class="stat-sub">የቀን አማካይ: 0 ሊ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">የተመዘገቡ ቀናት / ሞት</div>
+        <div id="totalDays" class="stat-value">0 ቀን</div>
+        <div id="totalDeaths" class="stat-sub">ጠቅላላ ሞት: 0</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <h2>➕ ዕለታዊ ውሎ መመዝገቢያ</h2>
+        <form id="logForm" onsubmit="handleSaveLog(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="logDate">እንቁላል የወጣበት ቀን *</label>
+              <input type="date" id="logDate" required />
+            </div>
+            <div class="form-group">
+              <label for="flockSize">የዶሮ ብዛት *</label>
+              <input type="number" id="flockSize" min="1" placeholder="ለምሳሌ 1700" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="eggsCount">የተጣለ እንቁላል *</label>
+              <input type="number" id="eggsCount" min="0" placeholder="0" required />
+            </div>
+            <div class="form-group">
+              <label for="deathsCount">የሞተ ዶሮ</label>
+              <input type="number" id="deathsCount" min="0" value="0" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="feedKg">የበሉት ምግብ (ኪ.ግ) *</label>
+              <input type="number" step="0.1" id="feedKg" min="0" placeholder="0.0" required />
+            </div>
+            <div class="form-group">
+              <label for="waterLiters">የጠጡት ውሃ (ሊትር) *</label>
+              <input type="number" step="0.1" id="waterLiters" min="0" placeholder="0.0" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="medName">የመድሃኒት / ክትባት ስም</label>
+            <input type="text" id="medName" placeholder="ለምሳሌ፡ ኒውካስል ክትባት / ቫይታሚን" />
+          </div>
+
+          <div class="form-group">
+            <label for="nextMedDate">ቀጣይ የመድሃኒት ቀን</label>
+            <input type="date" id="nextMedDate" />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">መዝግብ / አስቀምጥ</button>
+            <button type="button" class="btn-outline" style="color: var(--text); border-color: #cbd2d9;" onclick="resetForm()">አጽዳ</button>
+          </div>
+        </form>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>📈 ዕለታዊ የእንቁላል፣ የመኖ እና የውሃ ግራፍ</h2>
+          <canvas id="poultryChart" height="140"></canvas>
+        </div>
+
+        <div class="card">
+          <h2>📋 የተመዘገቡ የቀን ውሎዎች</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ቀን</th>
+                  <th>እንቁላል</th>
+                  <th>መኖ (ኪ.ግ)</th>
+                  <th>ውሃ (ሊ)</th>
+                  <th>ዶሮ / ሞት</th>
+                  <th>መድሃኒት</th>
+                  <th>ቀጣይ መድሃኒት</th>
+                  <th>ድርጊት</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "poultry_daily_logs_v1";
+    let chartInstance = null;
+
+    const sampleLogs = [
+      { id: 1, date: "2026-11-21", flockSize: 1700, eggs: 1510, deaths: 0, feedKg: 192, waterLiters: 380, medName: "ቫይታሚን AD3E", nextMedDate: "2026-11-28" },
+      { id: 2, date: "2026-11-22", flockSize: 1700, eggs: 1525, deaths: 1, feedKg: 194, waterLiters: 385, medName: "", nextMedDate: "" },
+      { id: 3, date: "2026-11-23", flockSize: 1699, eggs: 1518, deaths: 0, feedKg: 193, waterLiters: 382, medName: "", nextMedDate: "" },
+      { id: 4, date: "2026-11-24", flockSize: 1699, eggs: 1532, deaths: 0, feedKg: 195, waterLiters: 390, medName: "", nextMedDate: "" },
+      { id: 5, date: "2026-11-25", flockSize: 1699, eggs: 1520, deaths: 1, feedKg: 191, waterLiters: 378, medName: "", nextMedDate: "" }
+    ];
+
+    function getLogs() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw === null) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleLogs));
+        return [...sampleLogs];
+      }
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLogs(logs) {
+      logs.sort((a, b) => a.date.localeCompare(b.date));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      renderAll();
+    }
+
+    function handleSaveLog(e) {
+      e.preventDefault();
+      const date = document.getElementById("logDate").value;
+      const flockSize = Number(document.getElementById("flockSize").value);
+      const eggs = Number(document.getElementById("eggsCount").value);
+      const deaths = Number(document.getElementById("deathsCount").value || 0);
+      const feedKg = Number(document.getElementById("feedKg").value);
+      const waterLiters = Number(document.getElementById("waterLiters").value);
+      const medName = document.getElementById("medName").value.trim();
+      const nextMedDate = document.getElementById("nextMedDate").value;
+
+      const logs = getLogs();
+      const existingIndex = logs.findIndex(item => item.date === date);
+      const entry = {
+        id: existingIndex >= 0 ? logs[existingIndex].id : Date.now(),
+        date,
+        flockSize,
+        eggs,
+        deaths,
+        feedKg,
+        waterLiters,
+        medName,
+        nextMedDate
+      };
+
+      if (existingIndex >= 0) {
+        logs[existingIndex] = entry;
+      } else {
+        logs.push(entry);
+      }
+
+      saveLogs(logs);
+      resetForm();
+    }
+
+    function deleteLog(id) {
+      const logs = getLogs().filter(item => item.id !== id);
+      saveLogs(logs);
+    }
+
+    function clearAllLogs() {
+      if (confirm("ሁሉንም የተመዘገቡ መረጃዎች ማጥፋት ይፈልጋሉ?")) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+        renderAll();
+      }
+    }
+
+    function resetForm() {
+      document.getElementById("logForm").reset();
+      document.getElementById("deathsCount").value = 0;
+      document.getElementById("logDate").valueAsDate = new Date();
+    }
+
+    function renderStats(logs) {
+      const totalEggs = logs.reduce((s, r) => s + Number(r.eggs || 0), 0);
+      const totalFeed = logs.reduce((s, r) => s + Number(r.feedKg || 0), 0);
+      const totalWater = logs.reduce((s, r) => s + Number(r.waterLiters || 0), 0);
+      const totalDeaths = logs.reduce((s, r) => s + Number(r.deaths || 0), 0);
+
+      document.getElementById("totalEggs").textContent = totalEggs.toLocaleString();
+      document.getElementById("totalFeed").textContent = `${totalFeed.toFixed(1)} ኪ.ግ`;
+      document.getElementById("totalWater").textContent = `${totalWater.toFixed(1)} ሊ`;
+      document.getElementById("totalDays").textContent = `${logs.length} ቀን`;
+      document.getElementById("totalDeaths").textContent = `ጠቅላላ ሞት: ${totalDeaths}`;
+
+      if (logs.length > 0) {
+        const latest = logs[logs.length - 1];
+        const rate = latest.flockSize > 0 ? ((latest.eggs / latest.flockSize) * 100).toFixed(1) : 0;
+        document.getElementById("latestLayRate").textContent = `የቅርብ ቀን ምርት: ${rate}%`;
+      } else {
+        document.getElementById("latestLayRate").textContent = "የምርት መቶኛ: 0%";
+      }
+
+      const gramsPerEgg = totalEggs > 0 ? ((totalFeed * 1000) / totalEggs).toFixed(0) : 0;
+      document.getElementById("feedPerEgg").textContent = `ለ1 እንቁላል: ${gramsPerEgg} ግ`;
+
+      const avgWater = logs.length > 0 ? (totalWater / logs.length).toFixed(1) : 0;
+      document.getElementById("avgWater").textContent = `የቀን አማካይ: ${avgWater} ሊ`;
+    }
+
+    function renderAlerts(logs) {
+      const container = document.getElementById("alertsContainer");
+      container.innerHTML = "";
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      logs.forEach(r => {
+        if (r.nextMedDate && r.nextMedDate <= todayStr) {
+          const div = document.createElement("div");
+          div.className = "alert alert-med";
+          div.textContent = `💊 የመድሃኒት / ክትባት ቀጠሮ ደርሷል (${r.nextMedDate})${r.medName ? " — " + r.medName : ""}።`;
+          container.appendChild(div);
+        }
+      });
+
+      if (logs.length >= 2) {
+        const prev = logs[logs.length - 2];
+        const curr = logs[logs.length - 1];
+
+        if (prev.waterLiters > 0 && ((prev.waterLiters - curr.waterLiters) / prev.waterLiters) >= 0.15) {
+          const div = document.createElement("div");
+          div.className = "alert alert-warn";
+          div.textContent = `⚠️ የውሃ ፍጆታ ከበፊቱ ቀን (${prev.waterLiters} ሊ) ወደ ${curr.waterLiters} ሊ ቀንሷል (15%+ ቅናሽ)።`;
+          container.appendChild(div);
+        }
+
+        if (prev.feedKg > 0 && ((prev.feedKg - curr.feedKg) / prev.feedKg) >= 0.15) {
+          const div = document.createElement("div");
+          div.className = "alert alert-warn";
+          div.textContent = `⚠️ የመኖ ፍጆታ ከበፊቱ ቀን (${prev.feedKg} ኪ.ግ) ወደ ${curr.feedKg} ኪ.ግ ቀንሷል (15%+ ቅናሽ)።`;
+          container.appendChild(div);
+        }
+      }
+    }
+
+    function renderTable(logs) {
+      const tbody = document.getElementById("logsTableBody");
+      tbody.innerHTML = "";
+
+      if (logs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">እስካሁን የተመዘገበ ውሎ የለም። በግራ በኩል ያለውን ቅጽ በመሙላት ይመዝግቡ።</td></tr>`;
+        return;
+      }
+
+      [...logs].reverse().forEach(r => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${r.date}</strong></td>
+          <td>${Number(r.eggs).toLocaleString()}</td>
+          <td>${Number(r.feedKg).toFixed(1)}</td>
+          <td>${Number(r.waterLiters).toFixed(1)}</td>
+          <td>${r.flockSize} / ${r.deaths || 0}</td>
+          <td>${r.medName ? `<span class="badge-med">${r.medName}</span>` : "-"}</td>
+          <td>${r.nextMedDate || "-"}</td>
+          <td><button class="btn-danger-outline" onclick="deleteLog(${r.id})">አጥፋ</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderChart(logs) {
+      const ctx = document.getElementById("poultryChart").getContext("2d");
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: logs.map(r => r.date),
+          datasets: [
+            {
+              label: "የተጣለ እንቁላል",
+              data: logs.map(r => r.eggs),
+              borderColor: "#1b5e20",
+              backgroundColor: "rgba(27, 94, 32, 0.12)",
+              tension: 0.25
+            },
+            {
+              label: "መኖ (ኪ.ግ)",
+              data: logs.map(r => r.feedKg),
+              borderColor: "#f9a825",
+              backgroundColor: "rgba(249, 168, 37, 0.12)",
+              tension: 0.25
+            },
+            {
+              label: "ውሃ (ሊትር)",
+              data: logs.map(r => r.waterLiters),
+              borderColor: "#0288d1",
+              backgroundColor: "rgba(2, 136, 209, 0.12)",
+              tension: 0.25
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: "top" } }
+        }
+      });
+    }
+
+    function exportCSV() {
+      const logs = getLogs();
+      if (logs.length === 0) {
+        alert("የሚወርድ መረጃ የለም።");
+        return;
+      }
+      const headers = ["ቀን", "የዶሮ ብዛት", "የተጣለ እንቁላል", "የሞተ ዶሮ", "የበሉት ምግብ (ኪ.ግ)", "የጠጡት ውሃ (ሊትር)", "መድሃኒት", "ቀጣይ የመድሃኒት ቀን"];
+      const rows = logs.map(r => [
+        r.date,
+        r.flockSize,
+        r.eggs,
+        r.deaths,
+        r.feedKg,
+        r.waterLiters,
+        `"${(r.medName || "").replace(/"/g, '""')}"`,
+        r.nextMedDate || ""
+      ]);
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `poultry_daily_log_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      const logs = getLogs();
+      renderStats(logs);
+      renderAlerts(logs);
+      renderTable(logs);
+      renderChart(logs);
+    }
+
+    document.getElementById("logDate").valueAsDate = new Date();
+    renderAll();
+  </script>
+</body>
+</html>
 <br/>
 <a href="https://www.producthunt.com/posts/affine-3?utm_source=badge-featured&utm_medium=badge&utm_souce=badge-affine&#0045;3" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=440671&theme=light" alt="AFFiNE - One&#0032;app&#0032;for&#0032;all&#0032;&#0045;&#0032;Where&#0032;Notion&#0032;meets&#0032;Miro | Product Hunt" style="width: 250px; height: 54px;" width="250" height="54" /></a>
 <br/>
